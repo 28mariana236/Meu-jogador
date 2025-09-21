@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para o meu jogador ❤️</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: linear-gradient(to bottom, #ffdde1, #ee9ca7);
+      font-family: 'Poppins', sans-serif;
+      overflow-x:hidden;
+      text-align:center;
+      min-height:100vh;
+      color:#fff;
+    }
+    h1 {
+      margin-top:40px;
+      font-size:2.2rem;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .btn {
+      margin-top:20px;
+      padding:12px 24px;
+      font-size:1.1rem;
+      border:none;
+      border-radius:8px;
+      background:#ff4b5c;
+      color:#fff;
+      cursor:pointer;
+      transition:0.3s;
+    }
+    .btn:hover {
+      background:#ff1c38;
+      transform:scale(1.05);
+    }
+    canvas {
+      position:fixed;
+      top:0;
+      left:0;
+      pointer-events:none;
+    }
+    /* Corações caindo */
+    .heart {
+      position: fixed;
+      top: -10px;
+      font-size: 24px;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(110vh);
+        opacity:0;
+      }
+    }
+    /* Carta */
+    .letter {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: #fff;
+      color:#333;
+      padding:20px;
+      border-radius:12px;
+      width: 300px;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      transition: transform 0.4s ease;
+      z-index:100;
+    }
+    .letter.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .close {
+      margin-top:15px;
+      padding:8px 16px;
+      border:none;
+      background:#ff4b5c;
+      color:white;
+      border-radius:8px;
+      cursor:pointer;
+    }
+    /* Jogo */
+    #game {
+      display:none;
+      margin-top:20px;
+    }
+    .heartGame {
+      position:absolute;
+      font-size:24px;
+      cursor:pointer;
+    }
+    #score {
+      font-size:1.4rem;
+      margin-top:10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Oi, meu jogador! 💖</h1>
+  <p style="margin-top:10px;font-size:1.2rem;">Eu fiz esse site só para te mostrar o quanto eu te amo!</p>
+  <button class="btn" onclick="showLetter()">Abrir uma surpresa 💌</button>
+  <button class="btn" onclick="startGame()">Joguinho do amor ❤️</button>
+  <p id="randomPhrase" style="margin-top:15px;font-size:1.1rem;"></p>
+
+  <!-- Carta -->
+  <div id="letter" class="letter">
+    <h2>Meu jogador,</h2>
+    <p>Eu sou tão grata por ter você na minha vida.  
+      Você é meu parceiro, meu amor e meu melhor amigo.  
+      Eu te amo mais do que consigo descrever! 💖
+    </p>
+    <button class="close" onclick="hideLetter()">Fechar</button>
+  </div>
+
+  <!-- Jogo -->
+  <div id="game">
+    <h2>Pegue os corações! 💕</h2>
+    <p id="score">Pontuação: 0</p>
+  </div>
+
+  <canvas id="fireworks"></canvas>
+
+  <script>
+    // Frases de amor aleatórias
+    const phrases = [
+      "Meu jogador, você é meu mundo! 🌍",
+      "Eu te amo mais do que as palavras podem dizer. 💕",
+      "Cada segundo com você é mágico ✨",
+      "Meu coração bate mais forte por você! ❤️",
+      "Você é meu final feliz. 🌹"
+    ];
+    document.getElementById("randomPhrase").textContent =
+      phrases[Math.floor(Math.random() * phrases.length)];
+
+    // Corações caindo na tela
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.textContent = "❤️";
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.animationDuration = (Math.random() * 3 + 2) + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 5000);
+    }
+    setInterval(createHeart, 400);
+
+    // Carta romântica
+    function showLetter() {
+      document.getElementById("letter").classList.add("show");
+    }
+    function hideLetter() {
+      document.getElementById("letter").classList.remove("show");
+    }
+
+    // Joguinho de pegar corações
+    let score = 0;
+    function startGame() {
+      document.getElementById("game").style.display = "block";
+      score = 0;
+      document.getElementById("score").textContent = "Pontuação: 0";
+      spawnHeart();
+    }
+    function spawnHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heartGame");
+      heart.textContent = "💖";
+      heart.style.left = Math.random() * (window.innerWidth - 40) + "px";
+      heart.style.top = Math.random() * (window.innerHeight - 100) + "px";
+      document.body.appendChild(heart);
+      heart.addEventListener("click", () => {
+        score++;
+        document.getElementById("score").textContent = "Pontuação: " + score;
+        heart.remove();
+        if (score >= 10) {
+          showFireworks();
+          alert("Parabéns, meu jogador! Você ganhou! Eu te amo ❤️");
+        } else {
+          spawnHeart();
+        }
+      });
+    }
+
+    // Fogos de artifício finais
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    function showFireworks() {
+      canvas.style.display = "block";
+      let particles = [];
+      for (let i = 0; i < 100; i++) {
+        particles.push({
+          x: canvas.width/2,
+          y: canvas.height/2,
+          dx: (Math.random() - 0.5) * 6,
+          dy: (Math.random() - 0.5) * 6,
+          size: Math.random() * 4 + 1,
+          life: 100
+        });
+      }
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p, i) => {
+          ctx.fillStyle = "hsl(" + Math.random()*360 + ",100%,50%)";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          p.x += p.dx;
+          p.y += p.dy;
+          p.life--;
+          if (p.life <= 0) particles.splice(i, 1);
+        });
+        if (particles.length > 0) {
+          requestAnimationFrame(animate);
+        } else {
+          canvas.style.display = "none";
+        }
+      }
+      animate();
+    }
+
+    // Ajustar tamanho do canvas em caso de resize
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
